@@ -51,18 +51,6 @@ vim.keymap.set('n', '[b', '<cmd>bprevious<CR>', { desc = 'Prev [B]uffer' })
 vim.keymap.set('n', ']b', '<cmd>bnext<CR>', { desc = 'Next [B]uffer' })
 vim.keymap.set('n', '<leader>bb', '<C-^>', { desc = 'Switch to Other [B]uffer' })
 
--- Keybinds to make split navigation easier.
---  Use CTRL+<hjkl> to switch between windows
---
---  See `:help wincmd` for a list of all window commands
-vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
-
-vim.keymap.set('n', '<leader>-', '<cmd>split<CR>', { desc = 'Split Window Below' })
-vim.keymap.set('n', '<leader>|', '<cmd>vsplit<CR>', { desc = 'Split Window Right' })
-
 -- UI TOGGLES
 vim.keymap.set('n', '<leader>ul', function() vim.wo.number = not vim.wo.number end, { desc = 'Toggle [l]ine numbers' })
 vim.keymap.set('n', '<leader>uL', function() vim.wo.relativenumber = not vim.wo.relativenumber end, { desc = 'Toggle relative [l]ine numbers' })

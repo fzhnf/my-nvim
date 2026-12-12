@@ -1,5 +1,4 @@
 local vp = require 'helper.vimpack'
-
 -- [[ Configure Treesitter ]]
 --  Used to highlight, edit, and navigate code
 --
@@ -79,7 +78,6 @@ return {
     end,
   },
   {
-    -- Copy from LazyVim (nvim-treesitter-textobjects).
     vp.gh('nvim-treesitter/nvim-treesitter-textobjects', { version = 'main' }),
     event = 'BufReadPost',
     after = function()
@@ -88,10 +86,11 @@ return {
           enable = true,
           set_jumps = true, -- whether to set jumps in the jumplist
           keys = {
-            goto_next_start = { [']f'] = '@function.outer', [']c'] = '@class.outer', [']a'] = '@parameter.inner' },
-            goto_next_end = { [']F'] = '@function.outer', [']C'] = '@class.outer', [']A'] = '@parameter.inner' },
-            goto_previous_start = { ['[f'] = '@function.outer', ['[c'] = '@class.outer', ['[a'] = '@parameter.inner' },
-            goto_previous_end = { ['[F'] = '@function.outer', ['[C'] = '@class.outer', ['[A'] = '@parameter.inner' },
+            -- Copy from LazyVim but replace C to O because C is now used by builtin multicursor
+            goto_next_start = { [']f'] = '@function.outer', [']o'] = '@class.outer', [']a'] = '@parameter.inner' },
+            goto_next_end = { [']F'] = '@function.outer', [']O'] = '@class.outer', [']A'] = '@parameter.inner' },
+            goto_previous_start = { ['[f'] = '@function.outer', ['[o'] = '@class.outer', ['[a'] = '@parameter.inner' },
+            goto_previous_end = { ['[F'] = '@function.outer', ['[O'] = '@class.outer', ['[A'] = '@parameter.inner' },
           },
         },
       }
