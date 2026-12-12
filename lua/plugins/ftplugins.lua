@@ -3,7 +3,7 @@ local vp = require 'helper.vimpack'
 return {
   {
     vp.gh 'ricardoramirezr/blade-nav.nvim',
-    ft = 'blade',
+    ft = { 'blade', 'php' },
     after = function()
       ---@diagnostic disable-next-line: missing-fields
       require('blade-nav').setup {
@@ -11,8 +11,6 @@ return {
         integrations = { cmp = false },
         annotations = { create_keymaps = false },
       }
-      -- vim.keymap.set('n', '<leader>bv', '<cmd>BladeNavToggleShowValues<cr>', { desc = 'BladeNav: toggle show annotations' })
-      -- vim.keymap.set('n', '<leader>bcc', '<cmd>BladeNavClearCache<cr>', { desc = 'BladeNav: clear cache' })
     end,
     keys = {
       {
@@ -34,7 +32,6 @@ return {
 
     vp.gh 'iamcco/markdown-preview.nvim',
     ft = 'markdown',
-    -- after = function() vim.keymap.set('n', '<leader>cp', '<cmd>MarkdownPreview<cr>', { buf = 0, desc = 'Markdown Preview' }) end,
     keys = {
       { '<leader>cp', '<cmd>MarkdownPreview<cr>', ft = 'markdown', desc = 'Markdown Preview', mode = 'n' },
     },

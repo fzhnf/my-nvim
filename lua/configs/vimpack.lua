@@ -28,8 +28,24 @@ vim.api.nvim_create_autocmd('PackChanged', {
     local kind = ev.data.kind
     if kind ~= 'install' and kind ~= 'update' then return end
 
-    if name == 'telescope-fzf-native.nvim' and vim.fn.executable 'make' == 1 then
-      builder.run_build(name, { 'make' }, ev.data.path)
+    if name == 'markdown-preview.nvim' then
+      if not ev.data.active then vim.cmd.packadd { args = { 'markdown-preview.nvim' }, bang = true } end
+      local cwd = vim.fn.getcwd()
+      vim.fn['mkdp#util#install_sync']()
+      vim.cmd('lcd ' .. vim.fn.fnameescape(cwd))
+      return
+    end
+
+    if name == 'fff' then
+      if not ev.data.active then vim.cmd.packadd { args = { 'fff' }, bang = true } end
+      require('fff.download').download_or_build_binary()
+      return
+    end
+
+    if name == 'nvimesweeper' then
+      if not ev.data.active then vim.cmd.packadd { args = { 'nvimesweeper' }, bang = true } end
+      local native = require 'nvimesweeper.native'
+      if native.prefetch then native.prefetch() end
       return
     end
 

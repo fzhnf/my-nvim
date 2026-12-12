@@ -1,7 +1,6 @@
--- global bins: gopls, goimports, gofumpt, gomodifytags, impl, golangci-lint
--- project bins: -
--- NOTE: gopls is configured/enabled at startup in plugins/lsp.lua because it
--- serves go/gomod/gowork/gosum, not just `go`.
+-- mise: go:golang.org/x/tools/gopls, go:golang.org/x/tools/cmd/goimports, gofumpt, go:github.com/fatih/gomodifytags, go:github.com/josharian/impl, golangci-lint
+-- local: -
+-- gopls is enabled in plugins/lsp.lua.
 
 if not vim.g.loaded_lang_go then
   require('nvim-treesitter').install { 'go', 'gomod', 'gowork', 'gosum' }

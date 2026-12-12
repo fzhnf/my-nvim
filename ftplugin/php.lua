@@ -1,5 +1,5 @@
--- global bins: laravel-lsp, phpactor (optional)
--- project bins: vendor/bin/pint, vendor/bin/phpstan, node_modules/.bin/prettier
+-- mise: composer:laravel/laravel-lsp, composer:phpactor/phpactor (optional)
+-- local: vendor/bin/pint, vendor/bin/phpstan, node_modules/.bin/prettier
 
 if not vim.g.loaded_lang_php then
   require('nvim-treesitter').install { 'php', 'php_only', 'blade', 'phpdoc' }

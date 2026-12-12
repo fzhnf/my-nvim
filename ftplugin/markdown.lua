@@ -1,5 +1,5 @@
--- global bins: markdownlint-cli2, markdown-toc
--- project bins: -
+-- mise: markdownlint-cli2, npm:markdown-toc
+-- local: -
 
 if not vim.g.loaded_lang_markdown then
   require('nvim-treesitter').install { 'markdown', 'markdown_inline' }

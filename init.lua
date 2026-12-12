@@ -30,6 +30,9 @@ If you experience any errors, run `:checkhealth` for more info.
 -- Enable faster startup by caching compiled Lua modules
 vim.loader.enable()
 
+-- Enable experimental ui2 (used by tiny-cmdline)
+require('vim._core.ui2').enable {}
+
 local loaded_skip = {
   'netrw',
   'netrwPlugin',

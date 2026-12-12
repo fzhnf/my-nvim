@@ -8,6 +8,7 @@ local specs = {
   {
     -- Useful plugin to show you pending keybinds.
     vp.gh 'folke/which-key.nvim',
+    event = 'DeferredUIEnter',
     after = function()
       require('which-key').setup {
         -- Delay between pressing a key and opening which-key (milliseconds)
@@ -15,9 +16,15 @@ local specs = {
         icons = { mappings = vim.g.have_nerd_font },
         -- Document existing key chains
         spec = {
+          { '<leader>b', group = '[B]uffers', mode = { 'n', 'v' } },
+          { '<leader>q', group = 'Session [Q]uery', mode = { 'n', 'v' } },
+          { '<leader>c', group = '[C]ode', mode = { 'n', 'x' } },
+          { '<leader>f', group = '[F]ind', mode = { 'n', 'v' } },
           { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
           { '<leader>t', group = '[T]oggle' },
           { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+          { '<leader>u', group = '[U]I Toggles', mode = { 'n', 'v' } },
+          { '<leader>x', group = 'Diagnostics / [Q]uickfix', mode = { 'n', 'v' } },
           { 'gr', group = 'LSP Actions', mode = { 'n' } },
         },
       }
@@ -30,6 +37,7 @@ local specs = {
   },
   {
     vp.gh 'lewis6991/gitsigns.nvim',
+    event = { 'BufReadPre', 'BufNewFile' },
     after = function()
       local gitsigns = require 'gitsigns'
       gitsigns.setup {
@@ -83,113 +91,178 @@ local specs = {
       }
     end,
   },
+
+  -- [[ Buffers ]]
   {
-    -- [[ Fuzzy Finder (files, lsp, etc) ]]
-    --
-    -- `plenary` and the extensions are loaded before telescope itself (higher
-    -- priority) so they are on the runtimepath when telescope is set up.
-    vp.gh 'nvim-lua/plenary.nvim',
-    priority = 100,
-  },
-  {
-    vp.gh 'nvim-telescope/telescope-ui-select.nvim',
-    priority = 100,
-  },
-  {
-    vp.gh 'nvim-telescope/telescope.nvim',
-    after = function()
-      -- See `:help telescope` and `:help telescope.setup()`
-      require('telescope').setup {
-        extensions = {
-          ['ui-select'] = { require('telescope.themes').get_dropdown() },
-        },
-      }
-
-      -- Enable Telescope extensions if they are installed
-      pcall(require('telescope').load_extension, 'fzf')
-      pcall(require('telescope').load_extension, 'ui-select')
-
-      -- See `:help telescope.builtin`
-      local builtin = require 'telescope.builtin'
-      vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-      vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-      vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
-      vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
-      vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-      vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
-      vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-      vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
-      vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-      vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
-      vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
-
-      -- Add Telescope-based LSP pickers when an LSP attaches to a buffer.
-      -- If you later switch picker plugins, this is where to update these mappings.
-      vim.api.nvim_create_autocmd('LspAttach', {
-        group = vim.api.nvim_create_augroup('telescope-lsp-attach', { clear = true }),
-        callback = function(event)
-          local buf = event.buf
-
-          -- Find references for the word under your cursor.
-          vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
-
-          -- Jump to the implementation of the word under your cursor.
-          vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
-
-          -- Jump to the definition of the word under your cursor.
-          vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
-
-          -- Fuzzy find all the symbols in your current document.
-          vim.keymap.set('n', 'gO', builtin.lsp_document_symbols, { buffer = buf, desc = 'Open Document Symbols' })
-
-          -- Fuzzy find all the symbols in your current workspace.
-          vim.keymap.set('n', 'gW', builtin.lsp_dynamic_workspace_symbols, { buffer = buf, desc = 'Open Workspace Symbols' })
-
-          -- Jump to the type of the word under your cursor.
-          vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto [T]ype Definition' })
-        end,
-      })
-
-      -- Override default behavior and theme when searching
-      vim.keymap.set(
-        'n',
-        '<leader>/',
+    vp.gh 'nvim-mini/mini.bufremove',
+    after = function() require('mini.bufremove').setup() end,
+    keys = {
+      {
+        '<leader>bd',
+        function() require('mini.bufremove').delete(0) end,
+        desc = 'Delete [B]uffer',
+      },
+      {
+        '<leader>bo',
         function()
-          builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
-            winblend = 10,
-            previewer = false,
-          })
+          local cur = vim.api.nvim_get_current_buf()
+          for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            if buf ~= cur and vim.bo[buf].buflisted then require('mini.bufremove').delete(buf) end
+          end
         end,
-        { desc = '[/] Fuzzily search in current buffer' }
-      )
-
-      -- It's also possible to pass additional configuration options.
-      vim.keymap.set(
-        'n',
-        '<leader>s/',
+        desc = 'Delete Other [B]uffers',
+      },
+      {
+        '<leader>bD',
         function()
-          builtin.live_grep {
-            grep_open_files = true,
-            prompt_title = 'Live Grep in Open Files',
+          local cur = vim.api.nvim_get_current_buf()
+          local others = vim.tbl_filter(function(buf) return buf ~= cur and vim.bo[buf].buflisted end, vim.api.nvim_list_bufs())
+          for _, buf in ipairs(others) do
+            require('mini.bufremove').delete(buf)
+          end
+          require('mini.bufremove').delete(cur)
+        end,
+        desc = 'Delete All Listed [B]uffers',
+      },
+    },
+  },
+
+  -- [[ Find & Replace ]]
+  {
+    vp.gh 'MagicDuck/grug-far.nvim',
+    after = function() require('grug-far').setup { headerMaxWidth = 80 } end,
+    keys = {
+      {
+        '<leader>sr',
+        function()
+          local ext = vim.bo.buftype == '' and vim.fn.expand '%:e'
+          require('grug-far').open {
+            transient = true,
+            prefills = { filesFilter = ext and ext ~= '' and '*.' .. ext or nil },
           }
         end,
-        { desc = '[S]earch [/] in Open Files' }
-      )
+        desc = '[S]earch and [R]eplace (grug-far)',
+      },
+    },
+  },
 
-      -- Shortcut for searching your Neovim configuration files
-      vim.keymap.set(
-        'n',
-        '<leader>sn',
-        function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end,
-        { desc = '[S]earch [N]eovim files' }
-      )
+  -- [[ Fuzzy Finder (files, lsp, etc) ]]
+  {
+
+    vp.gh 'dmtrKovalenko/fff',
+    before = function()
+      vim.g.fff = {
+        lazy_sync = true,
+        debug = { enabled = false, show_scores = false },
+      }
     end,
+    keys = {
+      { '<leader><space>', function() require('fff').find_files() end, desc = 'FFFind files', mode = 'n' },
+      { '<leader>ff', function() require('fff').find_files() end, desc = '[S]ind [F]iles (fff)', mode = 'n' },
+      { '<leader>sg', function() require('fff').live_grep() end, desc = '[S]earch by [G]rep (fff)', mode = 'n' },
+      {
+        '<leader>sw',
+        function() require('fff').live_grep_under_cursor() end,
+        desc = '[S]earch current [W]ord (fff)',
+        mode = { 'n', 'v' },
+      },
+      { '<leader>sR', function() require('fff').resume() end, desc = '[S]earch [R]esume (fff)', mode = 'n' },
+      { '<leader>sz', function() require('fff').live_grep { grep = { modes = { 'fuzzy', 'plain' } } } end, desc = '[S]earch f[u]zzy (fff)', mode = 'n' },
+    },
+  },
+  {
+    vp.gh 'FylerOrg/fyler.nvim',
+    after = function()
+      require('fyler').setup {
+        integrations = { icon = 'mini_icons' },
+        use_as_default_explorer = true,
+        kind = 'split_right_most',
+        kind_presets = { split_right_most = { width = '20%' } },
+        win_opts = { winhighlight = 'Normal:NormalFloat', fillchars = 'eob: ' },
+        extensions = {
+          trash = { enabled = true },
+          git = { enabled = true },
+        },
+        mappings = {
+          n = {
+            ['<leader>E'] = { action = 'close', desc = 'Close fyler' },
+            ['s'] = { action = 'select', args = { vsplit = true }, desc = 'Open in vertical split' },
+            ['S'] = { action = 'select', args = { split = true }, desc = 'Open in horizontal split' },
+            ['-'] = { action = 'visit', args = { parent = true }, desc = 'Go to parent directory' },
+            -- Copy Path (Y)
+            ['Y'] = {
+              action = function(self)
+                local node = require('fyler.finder').parse_cursor_line(self)
+                if node and node.path then
+                  vim.fn.setreg('+', node.path)
+                  vim.notify('Copied: ' .. node.path)
+                end
+              end,
+              desc = 'Copy path to clipboard',
+            },
+            -- Open with System App (O), default xdg-open
+            ['O'] = {
+              action = function(self)
+                local node = require('fyler.finder').parse_cursor_line(self)
+                if node and node.path then
+                  if vim.ui.open then
+                    vim.ui.open(node.path)
+                  else
+                    vim.cmd('!xdg-open ' .. vim.fn.shellescape(node.path))
+                  end
+                end
+              end,
+              desc = 'Open with system app',
+            },
+            ['<C-S>'] = { disabled = true },
+            ['<C-V>'] = { disabled = true },
+            ['q'] = { disabled = true },
+          },
+        },
+      }
+    end,
+    keys = {
+      {
+        '<leader>e',
+        function()
+          local finder = require 'fyler.finder'
+          local inst = finder.instance_get_or_nil()
+          if not inst then
+            require('fyler').open { root_path = vim.uv.cwd() }
+          elseif inst.win_id == vim.api.nvim_get_current_win() then
+            require('fyler').close()
+          else
+            vim.api.nvim_set_current_win(inst.win_id)
+          end
+        end,
+        desc = 'Explorer Fyler',
+        mode = 'n',
+      },
+    },
+  },
+  {
+    vp.cb 'andyg/leap.nvim',
+    after = function()
+      -- LEAP.NVIM
+      require('leap').opts.preview = false
+      require('leap.user').set_backdrop_highlight 'Comment'
+    end,
+    keys = {
+      { mode = { 'n', 'x', 'o' }, '<S-CR>', '<Plug>(leap)' },
+      -- Visit (jump - operate - jump back)
+      { mode = { 'n', 'x', 'o' }, '<C-S-CR>', '<Plug>(leap-visit)' },
+      {
+        mode = { 'x', 'o' },
+        'aN',
+        function() require('leap.treesitter').select { opts = require('leap.user').with_traversal_keys('n', 'N') } end,
+      },
+      {
+        mode = { 'x', 'o' },
+        'iN',
+        function() require('leap.treesitter').select { opts = require('leap.user').with_traversal_keys('n', 'N') } end,
+      },
+    },
   },
 }
-
-if vim.fn.executable 'make' == 1 then table.insert(specs, {
-  vp.gh 'nvim-telescope/telescope-fzf-native.nvim',
-  priority = 100,
-}) end
 
 return specs

@@ -18,7 +18,9 @@ function M.lazygit()
     vim.api.nvim_create_autocmd('TermClose', {
       buffer = lg_buf,
       callback = function()
-        for _, win in ipairs(vim.fn.win_findbuf(lg_buf)) do restore(win) end
+        for _, win in ipairs(vim.fn.win_findbuf(lg_buf)) do
+          restore(win)
+        end
         if #vim.fn.win_findbuf(lg_buf) == 0 then vim.api.nvim_buf_delete(lg_buf, { force = true }) end
       end,
     })

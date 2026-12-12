@@ -1,5 +1,5 @@
--- global bins: basedpyright, ruff
--- project bins: -
+-- mise: npm:basedpyright, ruff
+-- local: -
 
 if not vim.g.loaded_lang_python then
   require('nvim-treesitter').install { 'python' }

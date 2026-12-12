@@ -3,6 +3,7 @@ local vp = require 'helper.vimpack'
 return {
   {
     vp.gh 'vyfor/cord.nvim',
+    event = 'DeferredUIEnter',
     after = function()
       require('cord').setup {
         display = { theme = 'minecraft', flavor = 'accent' },
@@ -17,7 +18,7 @@ return {
   },
   {
     vp.gh 'fzhnf/nvimesweeper',
-    cmd = 'NvimeSweeper',
+    cmd = 'Nvimesweeper',
     after = function() require('nvimesweeper').setup {} end,
   },
 }

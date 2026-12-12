@@ -1,5 +1,5 @@
--- global bins: rust-analyzer (rustup)
--- project bins: -
+-- mise: rust-analyzer (rustup)
+-- local: -
 
 if not vim.g.loaded_lang_rust then
   require('nvim-treesitter').install { 'rust' }

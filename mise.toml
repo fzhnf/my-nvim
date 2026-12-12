@@ -1,0 +1,3 @@
+[tasks.tool-install]
+description = "install all plugin for ftplugins"
+run = "fish scripts/install_tool.fish"

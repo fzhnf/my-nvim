@@ -9,6 +9,21 @@ return {
     -- NOTE: You can also specify a branch or a specific commit
     vp.gh('nvim-treesitter/nvim-treesitter', { version = 'main' }),
     lazy = false,
+    keys = {
+      {
+        '<leader>uT',
+        function()
+          local buf = vim.api.nvim_get_current_buf()
+          if vim.treesitter.highlighter.active[buf] then
+            vim.treesitter.stop(buf)
+          else
+            vim.treesitter.start(buf)
+          end
+        end,
+        desc = 'Toggle [T]reesitter highlight',
+      },
+      { '<leader>uI', '<cmd>InspectTree<CR>', desc = 'Inspect [I] tree' },
+    },
     after = function()
       -- Ensure basic parsers are installed
       local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
@@ -62,5 +77,89 @@ return {
         end,
       })
     end,
+  },
+  {
+    -- Copy from LazyVim (nvim-treesitter-textobjects).
+    vp.gh('nvim-treesitter/nvim-treesitter-textobjects', { version = 'main' }),
+    event = 'BufReadPost',
+    after = function()
+      local opts = {
+        move = {
+          enable = true,
+          set_jumps = true, -- whether to set jumps in the jumplist
+          keys = {
+            goto_next_start = { [']f'] = '@function.outer', [']c'] = '@class.outer', [']a'] = '@parameter.inner' },
+            goto_next_end = { [']F'] = '@function.outer', [']C'] = '@class.outer', [']A'] = '@parameter.inner' },
+            goto_previous_start = { ['[f'] = '@function.outer', ['[c'] = '@class.outer', ['[a'] = '@parameter.inner' },
+            goto_previous_end = { ['[F'] = '@function.outer', ['[C'] = '@class.outer', ['[A'] = '@parameter.inner' },
+          },
+        },
+      }
+
+      local TS = require 'nvim-treesitter-textobjects'
+      if not TS.setup then
+        vim.notify('nvim-treesitter-textobjects is outdated, run `:Pack update`', vim.log.levels.ERROR)
+        return
+      end
+      TS.setup(opts)
+
+      ---@param ft string
+      local function have_textobjects(ft)
+        local lang = vim.treesitter.language.get_lang(ft) or ft
+        if not lang or not vim.treesitter.language.add(lang, { error = false }) then return false end
+        return vim.treesitter.query.get(lang, 'textobjects') ~= nil
+      end
+
+      ---@param buf integer
+      local function attach(buf)
+        local ft = vim.bo[buf].filetype
+        if not (vim.tbl_get(opts, 'move', 'enable') and have_textobjects(ft)) then return end
+        ---@type table<string, table<string, string>>
+        local moves = vim.tbl_get(opts, 'move', 'keys') or {}
+
+        for method, keymaps in pairs(moves) do
+          for key, query in pairs(keymaps) do
+            local queries = type(query) == 'table' and query or { query }
+            local parts = {}
+            for _, q in ipairs(queries) do
+              local part = q:gsub('@', ''):gsub('%..*', '')
+              part = part:sub(1, 1):upper() .. part:sub(2)
+              table.insert(parts, part)
+            end
+            local desc = table.concat(parts, ' or ')
+            desc = (key:sub(1, 1) == '[' and 'Prev ' or 'Next ') .. desc
+            desc = desc .. (key:sub(2, 2) == key:sub(2, 2):upper() and ' End' or ' Start')
+            vim.keymap.set({ 'n', 'x', 'o' }, key, function()
+              if vim.wo.diff and key:find '[cC]' then return vim.cmd('normal! ' .. key) end
+              require('nvim-treesitter-textobjects.move')[method](query, 'textobjects')
+            end, {
+              buffer = buf,
+              desc = desc,
+              silent = true,
+            })
+          end
+        end
+      end
+
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('lazyvim_treesitter_textobjects', { clear = true }),
+        callback = function(ev) attach(ev.buf) end,
+      })
+      vim.tbl_map(attach, vim.api.nvim_list_bufs())
+    end,
+  },
+  {
+    -- Sticky context header.
+    vp.gh 'nvim-treesitter/nvim-treesitter-context',
+    event = 'BufReadPost',
+    cmd = 'TSContext',
+    keys = {
+      {
+        '[h',
+        function() require('treesitter-context').go_to_context(vim.v.count1) end,
+        desc = 'Jump to enclosing [h]eader',
+      },
+      { '<leader>uc', '<cmd>TSContext toggle<CR>', desc = 'Toggle [C]ontext (sticky header)' },
+    },
   },
 }

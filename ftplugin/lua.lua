@@ -1,5 +1,5 @@
--- global bins: lua-language-server, stylua
--- project bins: -
+-- mise: lua-language-server, stylua
+-- local: -
 -- NOTE: lua_ls is configured/enabled at startup in plugins/lsp.lua.
 
 if not vim.g.loaded_lang_lua then

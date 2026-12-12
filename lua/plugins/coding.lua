@@ -31,20 +31,45 @@ return {
     after = function() require('mini.surround').setup() end,
   },
   {
-    vp.gh 'L3MON4D3/LuaSnip',
+    -- Move lines/selections with Alt+hjkl (defaults). See `:help mini.move`.
+    vp.gh 'nvim-mini/mini.move',
+    after = function() require('mini.move').setup() end,
+  },
+  {
+    -- Premade snippets, loaded by LuaSnip when it starts.
+    vp.gh 'rafamadriz/friendly-snippets',
+    lazy = true,
+  },
+  {
+    vp.gh('L3MON4D3/LuaSnip', { version = vim.version.range '2.*' }),
+    event = 'InsertEnter',
     -- [[ Snippet Engine ]]
-    after = function() require('luasnip').setup {} end,
-
-    -- `friendly-snippets` contains a variety of premade snippets.
-    --    See the README about individual language/framework/plugin snippets:
-    --    https://github.com/rafamadriz/friendly-snippets
-    --
-    -- vim.pack.add { vp.gh 'rafamadriz/friendly-snippets' }
-    -- require('luasnip.loaders.from_vscode').lazy_load()
+    before = function() require('lz.n').trigger_load 'friendly-snippets' end,
+    after = function()
+      require('luasnip').setup {}
+      require('luasnip.loaders.from_vscode').lazy_load()
+    end,
+  },
+  {
+    -- Native library required by blink.pairs v0.6+.
+    vp.gh 'saghen/blink.lib',
+    lazy = true,
+  },
+  {
+    -- Auto-pairing. The native lib is fetched before setup (no-op if present).
+    vp.gh('saghen/blink.pairs', { version = vim.version.range '*' }),
+    event = 'InsertEnter',
+    before = function() require('lz.n').trigger_load 'blink.lib' end,
+    after = function()
+      require('blink.pairs').download():pwait(60000)
+      require('blink.pairs').setup {}
+    end,
   },
   {
     -- [[ Autocomplete Engine ]]
-    vp.gh 'saghen/blink.cmp',
+    vp.gh('saghen/blink.cmp', { version = vim.version.range '1.*' }),
+    event = 'InsertEnter',
+    before = function() require('lz.n').trigger_load 'LuaSnip' end,
     after = function()
       require('blink.cmp').setup {
         keymap = {
@@ -89,6 +114,17 @@ return {
 
         sources = {
           default = { 'lsp', 'path', 'snippets' },
+          -- blade-nav provides Laravel/Blade completions for these filetypes.
+          per_filetype = {
+            blade = { 'blade-nav', inherit_defaults = true },
+            php = { 'blade-nav', inherit_defaults = true },
+          },
+          providers = {
+            ['blade-nav'] = {
+              name = 'blade-nav',
+              module = 'blade-nav.integrations.blink',
+            },
+          },
         },
 
         snippets = { preset = 'luasnip' },

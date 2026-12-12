@@ -1,5 +1,5 @@
--- global bins: tinymist
--- project bins: -
+-- mise: tinymist
+-- local: -
 
 if not vim.g.loaded_lang_typst then
   require('nvim-treesitter').install { 'typst' }
