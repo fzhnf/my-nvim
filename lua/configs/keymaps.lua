@@ -51,6 +51,43 @@ vim.keymap.set('n', '[b', '<cmd>bprevious<CR>', { desc = 'Prev [B]uffer' })
 vim.keymap.set('n', ']b', '<cmd>bnext<CR>', { desc = 'Next [B]uffer' })
 vim.keymap.set('n', '<leader>bb', '<C-^>', { desc = 'Switch to Other [B]uffer' })
 
+-- LazyVim navigation
+local lazy_nav = {
+  { '<C-h>', '<C-w>h', 'Go to Left Window' },
+  { '<C-j>', '<C-w>j', 'Go to Lower Window' },
+  { '<C-k>', '<C-w>k', 'Go to Upper Window' },
+  { '<C-l>', '<C-w>l', 'Go to Right Window' },
+  { '<S-h>', '<cmd>bprevious<CR>', 'Prev Buffer' },
+  { '<S-l>', '<cmd>bnext<CR>', 'Next Buffer' },
+}
+local lazy_nav_enabled = true
+
+local function set_lazy_nav(on)
+  lazy_nav_enabled = on
+  for _, map in ipairs(lazy_nav) do
+    if on then
+      vim.keymap.set('n', map[1], map[2], { desc = map[3], remap = true })
+    else
+      pcall(vim.keymap.del, 'n', map[1])
+    end
+  end
+end
+
+set_lazy_nav(true)
+vim.keymap.set('n', '<leader>un', function()
+  set_lazy_nav(not lazy_nav_enabled)
+  vim.notify('LazyVim navigation: ' .. (lazy_nav_enabled and 'on' or 'off'))
+end, { desc = 'Toggle LazyVim [N]avigation' })
+
+-- Tabs
+vim.keymap.set('n', '<leader><tab>f', '<cmd>tabfirst<CR>', { desc = 'First Tab' })
+vim.keymap.set('n', '<leader><tab>l', '<cmd>tablast<CR>', { desc = 'Last Tab' })
+vim.keymap.set('n', '<leader><tab>]', '<cmd>tabnext<CR>', { desc = 'Next Tab' })
+vim.keymap.set('n', '<leader><tab>[', '<cmd>tabprevious<CR>', { desc = 'Previous Tab' })
+vim.keymap.set('n', '<leader><tab>d', '<cmd>tabclose<CR>', { desc = 'Close Tab' })
+vim.keymap.set('n', '<leader><tab>o', '<cmd>tabonly<CR>', { desc = 'Close Other Tabs' })
+vim.keymap.set('n', '<leader><tab><tab>', '<cmd>tabnew<CR>', { desc = 'New Tab' })
+
 -- UI TOGGLES
 vim.keymap.set('n', '<leader>ul', function() vim.wo.number = not vim.wo.number end, { desc = 'Toggle [l]ine numbers' })
 vim.keymap.set('n', '<leader>uL', function() vim.wo.relativenumber = not vim.wo.relativenumber end, { desc = 'Toggle relative [l]ine numbers' })
