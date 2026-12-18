@@ -12,10 +12,7 @@ for f in $files
     set -l match (string match -rg -- '^--\s*mise:\s*(.+)$' $first)
     test -z "$match"; and continue
 
-    # Drop annotations like "(optional)" / "(rustup)", then split on commas/space.
-    set -l cleaned (string replace -ar -- '\s*\([^)]*\)' '' $match)
-    set cleaned (string replace -ar -- '[\s,]+' ' ' $cleaned)
-    set tools $tools (string split -n ' ' -- $cleaned)
+    set -a tools (string match -ar -- '[^\s,]+' $match)
 end
 
 if test (count $tools) -eq 0
@@ -25,9 +22,8 @@ end
 
 set -l failed
 for tool in $tools
-    test -z "$tool"; and continue
-    echo "mise use -g $tool"
-    if not mise use -g $tool
+    echo "mise use -g '$tool'"
+    if not mise use -g "$tool"
         set failed $failed $tool
     end
 end

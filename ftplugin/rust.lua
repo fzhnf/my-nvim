@@ -1,4 +1,4 @@
--- mise: rust-analyzer (rustup)
+-- mise: rust-analyzer
 -- local: -
 
 if not vim.g.loaded_lang_rust then
