@@ -66,7 +66,12 @@ local function set_lazy_nav(on)
   lazy_nav_enabled = on
   for _, map in ipairs(lazy_nav) do
     if on then
+      -- e.g. Neovim's default CTRL-L (clears multicursors); restored when off
+      map.prev = map.prev or vim.fn.maparg(map[1], 'n', false, true)
       vim.keymap.set('n', map[1], map[2], { desc = map[3], remap = true })
+    elseif map.prev and map.prev.rhs then
+      vim.keymap.set('n', map[1], map.prev.rhs, { desc = map.prev.desc, remap = map.prev.noremap == 0 })
+      map.prev = nil
     else
       pcall(vim.keymap.del, 'n', map[1])
     end
