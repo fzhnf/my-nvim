@@ -1,4 +1,4 @@
--- mise: ols, go:github.com/DanielGavin/ols/cmd/odinfmt
+-- mise: ols
 -- local: -
 
 if not vim.g.loaded_lang_odin then

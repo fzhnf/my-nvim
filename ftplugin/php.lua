@@ -1,8 +1,8 @@
--- mise: composer:laravel/laravel-lsp, composer:phpactor/phpactor (optional)
+-- mise: github:laravel/lsp[bin=laravel-lsp], github:phpactor/phpactor[bin=phpactor]
 -- local: vendor/bin/pint, vendor/bin/phpstan, node_modules/.bin/prettier
 
 if not vim.g.loaded_lang_php then
-  require('nvim-treesitter').install { 'php', 'php_only', 'blade', 'phpdoc' }
+  require('nvim-treesitter').install { 'php', 'php_only', 'phpdoc' }
 
   vim.lsp.config('laravel_lsp', {
     cmd = { 'laravel-lsp' },
@@ -13,12 +13,14 @@ if not vim.g.loaded_lang_php then
     end,
     init_options = { phpEnvironment = 'local' },
   })
+
   vim.lsp.config('phpactor', { filetypes = { 'php', 'blade' } })
+
   vim.lsp.enable 'laravel_lsp'
+
   if vim.fn.executable 'phpactor' == 1 then vim.lsp.enable 'phpactor' end
 
   local conform = require 'conform'
-  conform.formatters.pint_blade = { inherit = 'pint', prepend_args = { '--blade' } }
 
   local function pint_formatter(name)
     return function(bufnr)
@@ -28,7 +30,6 @@ if not vim.g.loaded_lang_php then
   end
 
   conform.formatters_by_ft.php = pint_formatter 'pint'
-  conform.formatters_by_ft.blade = pint_formatter 'pint_blade'
 
   local lint = require 'lint'
   lint.linters.phpstan = vim.tbl_deep_extend('force', lint.linters.phpstan, {
