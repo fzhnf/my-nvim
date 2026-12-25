@@ -23,6 +23,7 @@ if not vim.g.loaded_lang_markdown then
   conform.formatters_by_ft.markdown = { 'markdownlint-cli2', 'markdown-toc' }
 
   local lint = require 'lint'
+  ---@diagnostic disable-next-line: param-type-mismatch
   lint.linters['markdownlint-cli2'] = vim.tbl_deep_extend('force', lint.linters['markdownlint-cli2'], {
     args = { '--config', vim.fn.stdpath 'config' .. '/.markdownlint-cli2.yaml', '-' },
   })
