@@ -31,8 +31,6 @@ vim.diagnostic.config {
 
 vim.keymap.set('n', '<leader>xl', vim.diagnostic.setloclist, { desc = 'Diagnostic [L]ocation list' })
 vim.keymap.set('n', '<leader>xq', '<cmd>copen<CR>', { desc = 'Open [Q]uickfix list' })
-vim.keymap.set('n', '[q', '<cmd>cprev<CR>', { desc = 'Previous [Q]uickfix' })
-vim.keymap.set('n', ']q', '<cmd>cnext<CR>', { desc = 'Next [Q]uickfix' })
 vim.keymap.set('n', '<leader>cd', vim.diagnostic.open_float, { desc = 'Line [D]iagnostics' })
 
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
@@ -43,46 +41,8 @@ vim.keymap.set('n', '<leader>cd', vim.diagnostic.open_float, { desc = 'Line [D]i
 -- or just use <C-\><C-n> to exit terminal mode
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
--- update file only writes when the buffer changed
-vim.keymap.set({ 'n', 'i', 'x' }, '<C-s>', '<cmd>update<CR>', { desc = 'Save file' })
-
 -- see `:help buffers`
-vim.keymap.set('n', '[b', '<cmd>bprevious<CR>', { desc = 'Prev [B]uffer' })
-vim.keymap.set('n', ']b', '<cmd>bnext<CR>', { desc = 'Next [B]uffer' })
 vim.keymap.set('n', '<leader>bb', '<C-^>', { desc = 'Switch to Other [B]uffer' })
-
--- LazyVim navigation
-local lazy_nav = {
-  { '<C-h>', '<C-w>h', 'Go to Left Window' },
-  { '<C-j>', '<C-w>j', 'Go to Lower Window' },
-  { '<C-k>', '<C-w>k', 'Go to Upper Window' },
-  { '<C-l>', '<C-w>l', 'Go to Right Window' },
-  { '<S-h>', '<cmd>bprevious<CR>', 'Prev Buffer' },
-  { '<S-l>', '<cmd>bnext<CR>', 'Next Buffer' },
-}
-local lazy_nav_enabled = true
-
-local function set_lazy_nav(on)
-  lazy_nav_enabled = on
-  for _, map in ipairs(lazy_nav) do
-    if on then
-      -- e.g. Neovim's default CTRL-L (clears multicursors); restored when off
-      map.prev = map.prev or vim.fn.maparg(map[1], 'n', false, true)
-      vim.keymap.set('n', map[1], map[2], { desc = map[3], remap = true })
-    elseif map.prev and map.prev.rhs then
-      vim.keymap.set('n', map[1], map.prev.rhs, { desc = map.prev.desc, remap = map.prev.noremap == 0 })
-      map.prev = nil
-    else
-      pcall(vim.keymap.del, 'n', map[1])
-    end
-  end
-end
-
-set_lazy_nav(true)
-vim.keymap.set('n', '<leader>un', function()
-  set_lazy_nav(not lazy_nav_enabled)
-  vim.notify('LazyVim navigation: ' .. (lazy_nav_enabled and 'on' or 'off'))
-end, { desc = 'Toggle LazyVim [N]avigation' })
 
 -- Tabs
 vim.keymap.set('n', '<leader><tab>f', '<cmd>tabfirst<CR>', { desc = 'First Tab' })

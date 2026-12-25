@@ -86,11 +86,11 @@ return {
           enable = true,
           set_jumps = true, -- whether to set jumps in the jumplist
           keys = {
-            -- Copy from LazyVim but replace C to O because C is now used by builtin multicursor
-            goto_next_start = { [']f'] = '@function.outer', [']o'] = '@class.outer', [']a'] = '@parameter.inner' },
-            goto_next_end = { [']F'] = '@function.outer', [']O'] = '@class.outer', [']A'] = '@parameter.inner' },
-            goto_previous_start = { ['[f'] = '@function.outer', ['[o'] = '@class.outer', ['[a'] = '@parameter.inner' },
-            goto_previous_end = { ['[F'] = '@function.outer', ['[O'] = '@class.outer', ['[A'] = '@parameter.inner' },
+            -- Copy from LazyVim
+            goto_next_start = { [']e'] = '@function.outer', [']k'] = '@class.outer', [']a'] = '@parameter.inner' },
+            goto_next_end = { [']E'] = '@function.outer', [']K'] = '@class.outer', [']A'] = '@parameter.inner' },
+            goto_previous_start = { ['[e'] = '@function.outer', ['[k'] = '@class.outer', ['[a'] = '@parameter.inner' },
+            goto_previous_end = { ['[E'] = '@function.outer', ['[K'] = '@class.outer', ['[A'] = '@parameter.inner' },
           },
         },
       }
@@ -153,11 +153,6 @@ return {
     event = 'BufReadPost',
     cmd = 'TSContext',
     keys = {
-      {
-        '[h',
-        function() require('treesitter-context').go_to_context(vim.v.count1) end,
-        desc = 'Jump to enclosing [h]eader',
-      },
       { '<leader>uc', '<cmd>TSContext toggle<CR>', desc = 'Toggle [C]ontext (sticky header)' },
     },
   },

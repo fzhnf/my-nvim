@@ -50,23 +50,6 @@ local specs = {
         },
         -- gitsigns.nvim's recommended keymaps:
         on_attach = function(bufnr)
-          -- Navigation
-          vim.keymap.set('n', ']c', function()
-            if vim.wo.diff then
-              vim.cmd.normal { ']c', bang = true }
-            else
-              gitsigns.nav_hunk 'next'
-            end
-          end, { desc = 'Jump to next git [c]hange', buf = bufnr })
-
-          vim.keymap.set('n', '[c', function()
-            if vim.wo.diff then
-              vim.cmd.normal { '[c', bang = true }
-            else
-              gitsigns.nav_hunk 'prev'
-            end
-          end, { desc = 'Jump to previous git [c]hange', buf = bufnr })
-
           -- Visual mode actions
           vim.keymap.set('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [s]tage hunk', buf = bufnr })
           vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk', buf = bufnr })
@@ -262,6 +245,18 @@ local specs = {
         function() require('leap.treesitter').select { opts = require('leap.user').with_traversal_keys('n', 'N') } end,
       },
     },
+  },
+  {
+    vp.gh 'nvim-mini/mini.basics',
+    after = function() require('mini.basics').setup { mappings = { windows = true } } end,
+  },
+  {
+    vp.gh 'nvim-mini/mini.bracketed',
+    after = function() require('mini.bracketed').setup() end,
+  },
+  {
+    vp.gh 'nvim-mini/mini.diff',
+    after = function() require('mini.diff').setup() end,
   },
 }
 
